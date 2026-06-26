@@ -1,1028 +1,1549 @@
-@extends('layouts.app')
+@extends('layouts.app-moderno')
 
-@section('title', 'Gestión de Usuarios - Seguridad')
+@section('title', 'Gestión de Usuarios — GAMEA El Alto')
 
 @section('css')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
-    :root {
-        --cyber-dark: #0a0e27;
-        --cyber-blue: #00d4ff;
-        --cyber-green: #10b981;
-        --cyber-purple: #7c3aed;
-        --cyber-red: #ef4444;
-        --cyber-orange: #f59e0b;
-        --glass-bg: rgba(10, 14, 39, 0.88);
-        --glass-border: rgba(0, 212, 255, 0.2);
-        --text-primary: #f8fafc;
-        --text-secondary: #94a3b8;
-    }
-
-    .cyber-bg {
-        min-height: 100vh;
-        background: linear-gradient(135deg, var(--cyber-dark) 0%, #1e1b4b 50%, #0f172a 100%);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .cyber-bg::before {
-        content: '';
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: url('{{ asset('imagenes/SEGURIDAD.jpg') }}') center/cover no-repeat;
-        opacity: 0.15;
-        z-index: 0;
-    }
-
-    /* Scanlines effect */
-    .cyber-bg::after {
-        content: '';
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(0, 212, 255, 0.02) 2px,
-            rgba(0, 212, 255, 0.02) 4px
-        );
-        z-index: 1;
-        pointer-events: none;
-    }
-
-    .cyber-particles {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        z-index: 1;
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .particle {
-        position: absolute;
-        width: 3px; height: 3px;
-        background: var(--cyber-blue);
-        border-radius: 50%;
-        box-shadow: 0 0 6px var(--cyber-blue);
-        animation: float-up 18s infinite linear;
-        opacity: 0;
-    }
-
-    .particle:nth-child(1) { left: 5%; animation-delay: 0s; }
-    .particle:nth-child(2) { left: 15%; animation-delay: 2s; }
-    .particle:nth-child(3) { left: 25%; animation-delay: 4s; }
-    .particle:nth-child(4) { left: 35%; animation-delay: 1s; }
-    .particle:nth-child(5) { left: 45%; animation-delay: 3s; }
-    .particle:nth-child(6) { left: 55%; animation-delay: 5s; }
-    .particle:nth-child(7) { left: 65%; animation-delay: 2s; }
-    .particle:nth-child(8) { left: 75%; animation-delay: 4s; }
-    .particle:nth-child(9) { left: 85%; animation-delay: 1s; }
-    .particle:nth-child(10) { left: 95%; animation-delay: 3s; }
-
-    @keyframes float-up {
-        0% { transform: translateY(100vh) scale(0); opacity: 0; }
-        10% { opacity: 0.8; transform: translateY(90vh) scale(1); }
-        90% { opacity: 0.6; }
-        100% { transform: translateY(-10vh) scale(0.5); opacity: 0; }
-    }
-
-    .cyber-content {
-        position: relative;
-        z-index: 2;
-        padding: 15px 20px;
-        max-width: 1400px;
-        margin: 0 auto;
-    }
-
-    /* Header Cyber */
-    .cyber-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        padding: 15px 20px;
-        background: var(--glass-bg);
-        backdrop-filter: blur(15px);
-        border: 1px solid var(--glass-border);
-        border-radius: 12px;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .cyber-header::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0;
-        width: 4px;
-        height: 100%;
-        background: linear-gradient(to bottom, var(--cyber-blue), var(--cyber-purple));
-        animation: gradient-shift 3s ease infinite;
-    }
-
-    @keyframes gradient-shift {
-        0%, 100% { opacity: 0.8; }
-        50% { opacity: 1; }
-    }
-
-    .cyber-header-left h1 {
-        font-size: 1.4rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, var(--cyber-blue), var(--cyber-purple));
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .cyber-header-left h1 i {
-        -webkit-text-fill-color: var(--cyber-blue);
-        filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.5));
-    }
-
-    .cyber-header-left p {
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-        margin: 3px 0 0 0;
-    }
-
-    .cyber-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: rgba(0, 212, 255, 0.1);
-        border: 1px solid rgba(0, 212, 255, 0.3);
-        padding: 4px 12px;
-        border-radius: 20px;
-        color: var(--cyber-blue);
-        font-size: 0.7rem;
-        font-weight: 600;
-        margin-bottom: 8px;
-        animation: pulse-glow 2s infinite;
-    }
-
-    @keyframes pulse-glow {
-        0%, 100% { box-shadow: 0 0 5px rgba(0, 212, 255, 0.2); }
-        50% { box-shadow: 0 0 15px rgba(0, 212, 255, 0.4); }
-    }
-
-    .cyber-btn {
-        padding: 10px 20px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.85rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        border: none;
-    }
-
-    .cyber-btn-primary {
-        background: linear-gradient(135deg, var(--cyber-blue), #0ea5e9);
-        color: white;
-        box-shadow: 0 2px 10px rgba(0, 212, 255, 0.3);
-    }
-
-    .cyber-btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.5);
-        color: white;
-    }
-
-    .cyber-btn-outline {
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text-secondary);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .cyber-btn-outline:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: var(--text-primary);
-        transform: translateY(-2px);
-    }
-
-    /* Stats Cards */
-    .stats-row {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-
-    .stat-card {
-        background: var(--glass-bg);
-        backdrop-filter: blur(15px);
-        border: 1px solid var(--glass-border);
-        border-radius: 10px;
-        padding: 15px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .stat-card::before {
-        content: '';
-        position: absolute;
-        top: 0; left: 0;
-        width: 3px;
-        height: 100%;
-    }
-
-    .stat-card.blue::before { background: var(--cyber-blue); box-shadow: 0 0 10px var(--cyber-blue); }
-    .stat-card.green::before { background: var(--cyber-green); box-shadow: 0 0 10px var(--cyber-green); }
-    .stat-card.orange::before { background: var(--cyber-orange); box-shadow: 0 0 10px var(--cyber-orange); }
-    .stat-card.purple::before { background: var(--cyber-purple); box-shadow: 0 0 10px var(--cyber-purple); }
-
-    .stat-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(0, 212, 255, 0.15);
-        border-color: rgba(0, 212, 255, 0.4);
-    }
-
-    .stat-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        color: white;
-    }
-
-    .stat-icon.blue { background: linear-gradient(135deg, #0ea5e9, #0284c7); box-shadow: 0 0 12px rgba(14, 165, 233, 0.3); }
-    .stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 12px rgba(16, 185, 129, 0.3); }
-    .stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 12px rgba(245, 158, 11, 0.3); }
-    .stat-icon.purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); box-shadow: 0 0 12px rgba(139, 92, 246, 0.3); }
-
-    .stat-info h3 {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        margin: 0;
-        line-height: 1;
-    }
-
-    .stat-info p {
-        font-size: 0.75rem;
-        color: var(--text-secondary);
-        margin: 4px 0 0 0;
-    }
-
-    .stat-trend {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        margin-top: 6px;
-        padding: 2px 8px;
-        border-radius: 10px;
-    }
-
-    .stat-trend.up {
-        background: rgba(16, 185, 129, 0.15);
-        color: #6ee7b7;
-    }
-
-    /* Search Bar */
-    .search-section {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 20px;
-    }
-
-    .search-cyber {
-        position: relative;
-        flex: 1;
-    }
-
-    .search-cyber input {
-        width: 100%;
-        background: var(--glass-bg);
-        backdrop-filter: blur(15px);
-        border: 1px solid var(--glass-border);
-        border-radius: 10px;
-        padding: 12px 16px 12px 42px;
-        color: var(--text-primary);
-        font-size: 0.9rem;
-        outline: none;
-        transition: all 0.3s ease;
-    }
-
-    .search-cyber input:focus {
-        border-color: var(--cyber-blue);
-        box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
-    }
-
-    .search-cyber i {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-    }
-
-    .filter-select {
-        background: var(--glass-bg);
-        backdrop-filter: blur(15px);
-        border: 1px solid var(--glass-border);
-        border-radius: 10px;
-        padding: 12px 16px;
-        color: var(--text-primary);
-        font-size: 0.85rem;
-        outline: none;
-        cursor: pointer;
-        min-width: 160px;
-    }
-
-    .filter-select option {
-        background: var(--cyber-dark);
-    }
-
-    /* Tabla Cyber */
-    .cyber-table-card {
-        background: var(--glass-bg);
-        backdrop-filter: blur(15px);
-        border: 1px solid var(--glass-border);
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
-    .cyber-table-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 15px 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .cyber-table-header h3 {
-        color: var(--text-primary);
-        font-size: 1rem;
-        font-weight: 600;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .cyber-table-header h3 i { color: var(--cyber-blue); }
-
-    .cyber-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .cyber-table thead th {
-        background: rgba(0, 212, 255, 0.05);
-        padding: 12px 16px;
-        text-align: left;
-        color: var(--text-secondary);
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .cyber-table tbody tr {
-        transition: all 0.2s ease;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-    }
-
-    .cyber-table tbody tr:hover {
-        background: rgba(0, 212, 255, 0.05);
-    }
-
-    .cyber-table tbody td {
-        padding: 12px 16px;
-        color: var(--text-primary);
-        font-size: 0.85rem;
-        vertical-align: middle;
-    }
-
-    /* User Avatar & Info */
-    .user-info-cell {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .user-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 0.85rem;
-        color: white;
-        position: relative;
-    }
-
-    .user-avatar.admin { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .user-avatar.archivista { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-    .user-avatar.operador { background: linear-gradient(135deg, #10b981, #059669); }
-    .user-avatar.visualizador { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
-    .user-avatar.default { background: linear-gradient(135deg, #64748b, #475569); }
-
-    .user-avatar .status-dot {
-        position: absolute;
-        bottom: -2px;
-        right: -2px;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        border: 2px solid var(--cyber-dark);
-    }
-
-    .status-dot.active { background: var(--cyber-green); box-shadow: 0 0 6px var(--cyber-green); }
-    .status-dot.inactive { background: var(--cyber-red); box-shadow: 0 0 6px var(--cyber-red); }
-
-    .user-details strong {
-        display: block;
-        font-size: 0.9rem;
-        color: var(--text-primary);
-    }
-
-    .user-details small {
-        color: var(--text-secondary);
-        font-size: 0.75rem;
-    }
-
-    /* Badges */
-    .role-badge {
-        padding: 4px 10px;
-        border-radius: 15px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    .role-badge.admin { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .role-badge.archivista { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
-    .role-badge.operador { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
-    .role-badge.visualizador { background: rgba(139, 92, 246, 0.15); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.3); }
-
-    .cargo-badge {
-        padding: 3px 8px;
-        border-radius: 6px;
-        font-size: 0.75rem;
-        font-weight: 500;
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text-secondary);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .status-badge {
-        padding: 4px 10px;
-        border-radius: 15px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    .status-badge.active {
-        background: rgba(16, 185, 129, 0.15);
-        color: #6ee7b7;
-        border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .status-badge.inactive {
-        background: rgba(239, 68, 68, 0.15);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    /* Action Buttons */
-    .action-btns {
-        display: flex;
-        gap: 6px;
-    }
-
-    .action-btn {
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        border: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        font-size: 0.8rem;
-    }
-
-    .action-btn.edit {
-        background: rgba(245, 158, 11, 0.15);
-        color: var(--cyber-orange);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-    }
-
-    .action-btn.edit:hover {
-        background: rgba(245, 158, 11, 0.3);
-        transform: scale(1.1);
-    }
-
-    .action-btn.delete {
-        background: rgba(239, 68, 68, 0.15);
-        color: var(--cyber-red);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-
-    .action-btn.delete:hover {
-        background: rgba(239, 68, 68, 0.3);
-        transform: scale(1.1);
-    }
-
-    .action-btn.toggle {
-        background: rgba(100, 116, 139, 0.15);
-        color: var(--text-secondary);
-        border: 1px solid rgba(100, 116, 139, 0.3);
-    }
-
-    .action-btn.toggle:hover {
-        background: rgba(100, 116, 139, 0.3);
-        transform: scale(1.1);
-    }
-
-    .date-cell {
-        color: var(--text-secondary);
-        font-size: 0.8rem;
-    }
-
-    .date-cell small {
-        display: block;
-        font-size: 0.7rem;
-        color: rgba(148, 163, 184, 0.6);
-    }
-
-    /* Empty State */
-    .empty-state {
-        text-align: center;
-        padding: 40px 20px;
-    }
-
-    .empty-state i {
-        font-size: 3rem;
-        color: rgba(0, 212, 255, 0.2);
-        margin-bottom: 15px;
-    }
-
-    .empty-state h4 {
-        color: var(--text-secondary);
-        font-size: 1rem;
-        margin: 0 0 5px 0;
-    }
-
-    .empty-state p {
-        color: rgba(148, 163, 184, 0.6);
-        font-size: 0.8rem;
-        margin: 0;
-    }
-
-    /* SweetAlert2 Custom */
-    .swal2-popup.cyber-swal {
-        background: var(--glass-bg) !important;
-        backdrop-filter: blur(20px);
-        border: 1px solid var(--glass-border) !important;
-        border-radius: 16px !important;
-        color: var(--text-primary) !important;
-    }
-
-    .swal2-popup.cyber-swal .swal2-title {
-        color: var(--text-primary) !important;
-        font-weight: 700 !important;
-    }
-
-    .swal2-popup.cyber-swal .swal2-html-container {
-        color: var(--text-secondary) !important;
-    }
-
-    .swal2-popup.cyber-swal .swal2-confirm {
-        background: linear-gradient(135deg, var(--cyber-red), #dc2626) !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-    }
-
-    .swal2-popup.cyber-swal .swal2-cancel {
-        background: rgba(255, 255, 255, 0.1) !important;
-        border: 1px solid rgba(255, 255, 255, 0.2) !important;
-        color: var(--text-secondary) !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-    }
-
-    @media (max-width: 992px) {
-        .stats-row {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 768px) {
-        .stats-row {
-            grid-template-columns: 1fr;
-        }
-        
-        .cyber-header {
-            flex-direction: column;
-            gap: 15px;
-            text-align: center;
-        }
-        
-        .search-section {
-            flex-direction: column;
-        }
-        
-        .cyber-table {
-            font-size: 0.8rem;
-        }
-        
-        .cyber-table thead th,
-        .cyber-table tbody td {
-            padding: 8px 10px;
-        }
-    }
-
-    /* Scrollbar personalizado */
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
-    ::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.3); border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.5); }
-    
+/* ============================================================
+   TOKENS LOCALES (se suman a los del layout)
+============================================================ */
+:root {
+    --u-blue:       #2563eb;
+    --u-blue-lt:    #3b82f6;
+    --u-indigo:     #4f46e5;
+    --u-purple:     #7c3aed;
+    --u-green:      #059669;
+    --u-emerald:    #10b981;
+    --u-amber:      #d97706;
+    --u-amber-lt:   #f59e0b;
+    --u-red:        #dc2626;
+    --u-red-lt:     #ef4444;
+    --u-slate:      #475569;
+    --u-rad-xl:     20px;
+    --u-rad-lg:     14px;
+    --u-rad-md:     10px;
+    --u-rad-sm:     7px;
+    --u-ease:       cubic-bezier(0.4, 0, 0.2, 1);
+    --u-shadow:     0 4px 24px rgba(0,0,0,0.07);
+    --u-shadow-lg:  0 12px 48px rgba(0,0,0,0.12);
+}
+
+/* ============================================================
+   HERO BANNER — imagen de fondo institucional
+============================================================ */
+.u-hero {
+    position: relative;
+    border-radius: var(--u-rad-xl);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    min-height: 170px;
+    display: flex;
+    align-items: center;
+}
+
+.u-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 55%;
+    z-index: 0;
+}
+
+/* Capa de color sobre la imagen para legibilidad */
+.u-hero-wash {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        105deg,
+        rgba(13,31,78,0.82)  0%,
+        rgba(37,99,235,0.62) 45%,
+        rgba(13,31,78,0.18)  100%
+    );
+    z-index: 1;
+}
+
+/* Ornamento diagonal decorativo */
+.u-hero-deco {
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 38%;
+    background: linear-gradient(
+        270deg,
+        rgba(59,130,246,0.22) 0%,
+        transparent 100%
+    );
+    z-index: 2;
+    pointer-events: none;
+}
+
+.u-hero-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: 100%;
+    padding: 2rem 2.2rem;
+    flex-wrap: wrap;
+}
+
+/* Lado izquierdo del hero */
+.u-hero-left {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.u-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(6px);
+    border-radius: 30px;
+    padding: 4px 14px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+    width: fit-content;
+}
+
+.u-hero-eyebrow i { font-size: 0.8rem; color: #93c5fd; }
+
+.u-hero-title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    margin: 0;
+}
+
+.u-hero-title span {
+    background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.u-hero-sub {
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.6);
+    margin: 0;
+    letter-spacing: 0.1px;
+}
+
+/* Lado derecho del hero — botones de acción */
+.u-hero-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+}
+
+/* Botón principal */
+.u-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.65rem 1.4rem;
+    border-radius: var(--u-rad-md);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    border: none;
+    transition: all 0.25s var(--u-ease);
+    white-space: nowrap;
+}
+
+.u-btn-primary {
+    background: linear-gradient(135deg, #ffffff 0%, #dbeafe 100%);
+    color: var(--u-blue);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.22);
+}
+
+.u-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+    color: var(--u-indigo);
+}
+
+.u-btn-ghost {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.88);
+    backdrop-filter: blur(6px);
+}
+
+.u-btn-ghost:hover {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border-color: rgba(255,255,255,0.5);
+}
+
+.u-hero-btn-row {
+    display: flex;
+    gap: 10px;
+}
+
+/* ============================================================
+   STAT CARDS — 4 columnas
+============================================================ */
+.u-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.u-scard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--u-rad-lg);
+    padding: 1.25rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    box-shadow: var(--u-shadow);
+    transition: all 0.28s var(--u-ease);
+    overflow: hidden;
+    position: relative;
+}
+
+/* Acento lateral de color */
+.u-scard::after {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+}
+
+.u-scard.c-blue::after   { background: linear-gradient(180deg, var(--u-blue), var(--u-blue-lt)); }
+.u-scard.c-green::after  { background: linear-gradient(180deg, var(--u-green), var(--u-emerald)); }
+.u-scard.c-amber::after  { background: linear-gradient(180deg, var(--u-amber), var(--u-amber-lt)); }
+.u-scard.c-purple::after { background: linear-gradient(180deg, var(--u-purple), #a78bfa); }
+
+.u-scard:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--u-shadow-lg);
+    border-color: transparent;
+}
+
+/* Fila superior: icono + tendencia */
+.u-scard-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+}
+
+.u-scard-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--u-rad-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.u-scard-icon.c-blue   { background: linear-gradient(135deg, var(--u-blue-lt), var(--u-blue)); box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+.u-scard-icon.c-green  { background: linear-gradient(135deg, var(--u-emerald), var(--u-green)); box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
+.u-scard-icon.c-amber  { background: linear-gradient(135deg, var(--u-amber-lt), var(--u-amber)); box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+.u-scard-icon.c-purple { background: linear-gradient(135deg, #a78bfa, var(--u-purple)); box-shadow: 0 4px 14px rgba(124,58,237,0.35); }
+
+/* Mini sparkline (decorativo SVG inline) */
+.u-scard-spark { opacity: 0.55; }
+
+/* Valor principal */
+.u-scard-val {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 3px;
+    letter-spacing: -1px;
+}
+
+.u-scard-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+}
+
+/* Fila inferior: % cambio */
+.u-scard-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.u-trend-up   { color: var(--u-emerald); }
+.u-trend-down { color: var(--u-red-lt); }
+.u-trend-flat { color: var(--muted); }
+
+.u-scard-foot span.sep {
+    width: 1px; height: 12px;
+    background: var(--border);
+    display: inline-block;
+}
+
+.u-scard-foot .period {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+/* ============================================================
+   BARRA DE FILTROS
+============================================================ */
+.u-filters {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.u-search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 260px;
+}
+
+.u-search-wrap i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+}
+
+.u-search-wrap input {
+    width: 100%;
+    padding: 0.72rem 1rem 0.72rem 2.8rem;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--u-rad-md);
+    font-size: 0.88rem;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: all 0.22s;
+}
+
+.u-search-wrap input:focus {
+    border-color: var(--u-blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    background: var(--surface);
+}
+
+.u-select {
+    padding: 0.72rem 1rem;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--u-rad-md);
+    font-size: 0.88rem;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    cursor: pointer;
+    min-width: 185px;
+    transition: all 0.22s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 2.2rem;
+}
+
+.u-select:focus {
+    border-color: var(--u-blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.u-filter-count {
+    padding: 0.5rem 1.1rem;
+    background: var(--bg-page);
+    border: 2px solid var(--border);
+    border-radius: var(--u-rad-md);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.u-filter-count i { color: var(--u-blue); }
+
+/* ============================================================
+   TABLA PREMIUM
+============================================================ */
+.u-table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--u-rad-xl);
+    overflow: hidden;
+    box-shadow: var(--u-shadow);
+}
+
+/* Cabecera de la tarjeta */
+.u-table-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(90deg, var(--bg-page) 0%, var(--surface) 100%);
+}
+
+.u-table-top-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.u-table-top-left h3 {
+    font-size: 0.97rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+}
+
+.u-table-top-left h3 i {
+    color: var(--u-blue);
+    margin-right: 4px;
+}
+
+/* Chips de estado en cabecera */
+.u-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.u-chip.online {
+    background: rgba(16,185,129,0.12);
+    color: var(--u-green);
+    border: 1px solid rgba(16,185,129,0.25);
+}
+
+.u-chip.online::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--u-emerald);
+    border-radius: 50%;
+    animation: blink 2s ease infinite;
+}
+
+@keyframes blink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+}
+
+/* Tabla en sí */
+.u-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.u-table thead th {
+    background: var(--bg-page);
+    padding: 0.875rem 1.25rem;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+}
+
+/* Columna sortable — hint visual */
+.u-table thead th.sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.u-table thead th.sortable:hover { color: var(--u-blue); }
+.u-table thead th.sortable i { font-size: 0.65rem; opacity: 0.4; margin-left: 4px; }
+
+.u-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.18s;
+}
+
+.u-table tbody tr:last-child { border-bottom: none; }
+
+.u-table tbody tr:hover {
+    background: linear-gradient(90deg,
+        rgba(37,99,235,0.035) 0%,
+        rgba(99,102,241,0.025) 100%
+    );
+}
+
+.u-table tbody td {
+    padding: 0.95rem 1.25rem;
+    vertical-align: middle;
+    font-size: 0.88rem;
+    color: var(--text);
+}
+
+/* ID monospace */
+.u-id {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+/* Avatar letra */
+.u-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--u-rad-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: white;
+    position: relative;
+    flex-shrink: 0;
+    letter-spacing: 0.5px;
+}
+
+.u-avatar.role-admin       { background: linear-gradient(135deg, #f87171, #dc2626); }
+.u-avatar.role-archivista  { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.u-avatar.role-operador    { background: linear-gradient(135deg, #34d399, #059669); }
+.u-avatar.role-visualizador{ background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+.u-avatar.role-default     { background: linear-gradient(135deg, #94a3b8, #475569); }
+
+.u-avatar .u-online-dot {
+    position: absolute;
+    bottom: -3px; right: -3px;
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    border: 2.5px solid var(--surface);
+}
+
+.u-online-dot.active   { background: var(--u-emerald); box-shadow: 0 0 0 2px rgba(16,185,129,0.25); }
+.u-online-dot.inactive { background: #ef4444; }
+
+/* Info celda usuario */
+.u-user-cell { display: flex; align-items: center; gap: 12px; }
+
+.u-user-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+    letter-spacing: 0.1px;
+}
+
+.u-user-email {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: block;
+    margin-top: 1px;
+}
+
+/* Cargo badge */
+.u-cargo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--u-rad-sm);
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--muted);
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Role badges */
+.u-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 30px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.u-role.r-admin       { background: rgba(239,68,68,0.1);   color: var(--u-red);    border: 1px solid rgba(239,68,68,0.28); }
+.u-role.r-archivista  { background: rgba(37,99,235,0.1);   color: var(--u-blue);   border: 1px solid rgba(37,99,235,0.28); }
+.u-role.r-operador    { background: rgba(16,185,129,0.1);  color: var(--u-green);  border: 1px solid rgba(16,185,129,0.28); }
+.u-role.r-visualizador{ background: rgba(124,58,237,0.1);  color: var(--u-purple); border: 1px solid rgba(124,58,237,0.28); }
+.u-role.r-sinrol      { background: var(--bg-page);        color: var(--muted);    border: 1px solid var(--border); }
+
+/* Estado badge */
+.u-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 30px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.u-status.activo   { background: rgba(16,185,129,0.1); color: var(--u-green); border: 1px solid rgba(16,185,129,0.28); }
+.u-status.inactivo { background: rgba(239,68,68,0.08); color: var(--u-red);   border: 1px solid rgba(239,68,68,0.22); }
+
+.u-status i { font-size: 0.7rem; }
+
+/* Fecha */
+.u-date-main  { font-size: 0.84rem; color: var(--text); font-weight: 600; }
+.u-date-rel   { font-size: 0.72rem; color: var(--muted); margin-top: 1px; display: block; }
+
+/* ============================================================
+   BOTONES DE ACCIÓN
+============================================================ */
+.u-actions { display: flex; gap: 7px; align-items: center; }
+
+.u-act {
+    width: 33px; height: 33px;
+    border-radius: var(--u-rad-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.22s var(--u-ease);
+    border: none;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.u-act.view   { background: rgba(37,99,235,0.09);  color: var(--u-blue);   border: 1px solid rgba(37,99,235,0.22); }
+.u-act.edit   { background: rgba(245,158,11,0.09); color: var(--u-amber);  border: 1px solid rgba(245,158,11,0.22); }
+.u-act.lock   { background: rgba(124,58,237,0.09); color: var(--u-purple); border: 1px solid rgba(124,58,237,0.22); }
+.u-act.trash  { background: rgba(239,68,68,0.09);  color: var(--u-red-lt); border: 1px solid rgba(239,68,68,0.22); }
+.u-act.toggle { background: rgba(100,116,139,0.09); color: var(--u-slate); border: 1px solid rgba(100,116,139,0.22); }
+
+.u-act:hover { transform: translateY(-2px); color: white; }
+.u-act.view:hover   { background: var(--u-blue);   box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+.u-act.edit:hover   { background: var(--u-amber);  box-shadow: 0 4px 14px rgba(245,158,11,0.35); }
+.u-act.lock:hover   { background: var(--u-purple); box-shadow: 0 4px 14px rgba(124,58,237,0.35); }
+.u-act.trash:hover  { background: var(--u-red-lt); box-shadow: 0 4px 14px rgba(239,68,68,0.35); }
+.u-act.toggle:hover { background: var(--u-slate);  box-shadow: 0 4px 14px rgba(71,85,105,0.35); }
+
+/* Divider vertical entre acciones */
+.u-act-sep {
+    width: 1px; height: 18px;
+    background: var(--border);
+}
+
+/* ============================================================
+   PAGINACIÓN
+============================================================ */
+.u-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--bg-page);
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.u-pagination-info {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.u-pagination-info strong { color: var(--text); }
+
+.u-pages {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.u-page-btn {
+    width: 34px; height: 34px;
+    border-radius: var(--u-rad-sm);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.84rem; font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.18s;
+}
+
+.u-page-btn:hover:not(:disabled) {
+    border-color: var(--u-blue);
+    color: var(--u-blue);
+}
+
+.u-page-btn.active {
+    background: var(--u-blue);
+    border-color: var(--u-blue);
+    color: white;
+    box-shadow: 0 3px 10px rgba(37,99,235,0.35);
+}
+
+.u-page-btn:disabled { opacity: 0.4; cursor: default; }
+
+.u-per-page-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.u-per-page-wrap select {
+    padding: 5px 28px 5px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--u-rad-sm);
+    background: var(--surface);
+    font-size: 0.82rem;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24'%3E%3Cpath fill='%2364748b' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+}
+
+/* ============================================================
+   EMPTY STATE
+============================================================ */
+.u-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    gap: 0.75rem;
+    text-align: center;
+}
+
+.u-empty-icon {
+    width: 72px; height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(99,102,241,0.08));
+    border: 2px dashed rgba(37,99,235,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    color: rgba(37,99,235,0.3);
+    margin-bottom: 0.5rem;
+}
+
+.u-empty h4 { font-size: 1rem; font-weight: 800; color: var(--text); margin: 0; }
+.u-empty p  { font-size: 0.84rem; color: var(--muted); margin: 0; }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 1100px) {
+    .u-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .u-stats { grid-template-columns: 1fr; }
+
+    .u-hero-inner { padding: 1.5rem; }
+    .u-hero-title { font-size: 1.5rem; }
+
+    .u-filters { flex-direction: column; }
+    .u-search-wrap, .u-select { width: 100%; }
+
+    .u-table thead th:nth-child(3),
+    .u-table tbody td:nth-child(3) { display: none; } /* ocultar cargo en móvil */
+
+    .u-pagination { flex-direction: column; align-items: flex-start; }
+}
+
+/* ============================================================
+   FONDO INSTITUCIONAL — detrás de stats + tabla
+============================================================ */
+
+/* El wrapper raíz de la página lleva el fondo */
+.u-page-root {
+    position: relative;
+    max-width: 100%;
+    padding: 0;
+}
+
+/* Imagen de fondo fija, muy suave, no interfiere con legibilidad */
+.u-page-root::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("{{ asset('imagenes/MODULOS/FONDO_USUARIOS.png') }}");
+    background-size: cover;
+    background-position: center 55%;
+    background-repeat: no-repeat;
+    opacity: 0.16;          /* ← ajusta entre 0.08 y 0.30 a tu gusto */
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Todo el contenido queda sobre el fondo */
+.u-page-root > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* El hero tiene su propia imagen y overlay, se queda encima */
+.u-hero { z-index: 2; }
+
+/* Stat cards: glass sobre el fondo */
+.u-scard {
+    background: rgba(255, 255, 255, 0.91) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Tabla card: glass sobre el fondo */
+.u-table-card {
+    background: rgba(255, 255, 255, 0.93) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Cabecera de la tabla */
+.u-table-top {
+    background: rgba(248, 250, 252, 0.95) !important;
+}
+
+.u-table thead th {
+    background: rgba(240, 245, 251, 0.96) !important;
+}
+
+/* Paginación */
+.u-pagination {
+    background: rgba(240, 245, 251, 0.95) !important;
+}
+
+/* Inputs y selects de filtros */
+.u-search-wrap input,
+.u-select {
+    background: rgba(255, 255, 255, 0.92) !important;
+    backdrop-filter: blur(6px);
+}
+
+.u-filter-count {
+    background: rgba(240, 245, 251, 0.92) !important;
+    backdrop-filter: blur(6px);
+}
+
+/* ============================================================
+   MODO OSCURO
+============================================================ */
+[data-dark="true"] .u-hero-wash,
+body.dark-mode .u-hero-wash {
+    background: linear-gradient(
+        105deg,
+        rgba(4,9,26,0.88) 0%,
+        rgba(13,31,78,0.72) 50%,
+        rgba(4,9,26,0.25) 100%
+    );
+}
+
+/* Modo oscuro: reducir opacidad del fondo y oscurecer */
+body.dark-mode .u-page-root::before {
+    opacity: 0.06;
+    filter: brightness(0.4);
+}
+
+body.dark-mode .u-scard {
+    background: rgba(30, 41, 59, 0.94) !important;
+}
+
+body.dark-mode .u-table-card {
+    background: rgba(30, 41, 59, 0.95) !important;
+}
+
+body.dark-mode .u-table-top,
+body.dark-mode .u-pagination {
+    background: rgba(15, 23, 42, 0.95) !important;
+}
+
+body.dark-mode .u-table thead th {
+    background: rgba(15, 23, 42, 0.96) !important;
+}
 </style>
-@stop
+@endsection
+
 
 @section('contenido')
-    <div class="cyber-bg">
-        <div class="cyber-particles">
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-            <div class="particle"></div>
-        </div>
+<div class="u-page-root">
 
-        <div class="cyber-content">
-            <!-- Header -->
-            <div class="cyber-header">
-                <div class="cyber-header-left">
-                    <div class="cyber-badge">
-                        <i class="fas fa-shield-halved"></i> PANEL DE USUARIOS
-                    </div>
-                    <h1>
-                        <i class="fas fa-users-cog"></i>
-                        Gestión de Usuarios
-                    </h1>
-                    <p>Administra los usuarios y sus permisos de acceso al sistema UACGAMEA</p>
+    <!-- ══════════════════════════════════════
+         HERO BANNER CON FONDO INSTITUCIONAL
+    ══════════════════════════════════════ -->
+    <div class="u-hero">
+        {{-- Imagen de fondo institucional --}}
+        <img
+            src="{{ asset('imagenes/MODULOS/FONDO_USUARIOS.png') }}"
+            alt="Fondo Usuarios"
+            class="u-hero-bg"
+            onerror="this.style.display='none'"
+        >
+        <div class="u-hero-wash"></div>
+        <div class="u-hero-deco"></div>
+
+        <div class="u-hero-inner">
+            {{-- Lado izquierdo --}}
+            <div class="u-hero-left">
+                <div class="u-hero-eyebrow">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    Panel de Seguridad · GAMEA El Alto
                 </div>
-                <a href="{{ route('users.create') }}" class="cyber-btn cyber-btn-primary">
-                    <i class="fas fa-user-plus"></i> Nuevo Usuario
+                <h1 class="u-hero-title">
+                    Gestión de <span>Usuarios</span>
+                </h1>
+                <p class="u-hero-sub">
+                    Administra accesos, roles y permisos del sistema de legalización
+                </p>
+            </div>
+
+            {{-- Lado derecho: acciones --}}
+            <div class="u-hero-actions">
+                <a href="{{ route('users.create') }}" class="u-btn u-btn-primary">
+                    <i class="bi bi-person-plus-fill"></i>
+                    Nuevo Usuario
                 </a>
-            </div>
-
-            <!-- Stats -->
-            <div class="stats-row">
-                <div class="stat-card blue">
-                    <div class="stat-icon blue">
-                        <i class="fas fa-users"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>{{ $users->count() }}</h3>
-                        <p>Total Usuarios</p>
-                    </div>
-                </div>
-                <div class="stat-card green">
-                    <div class="stat-icon green">
-                        <i class="fas fa-user-check"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>{{ $users->where('estado', 'activo')->count() }}</h3>
-                        <p>Usuarios Activos</p>
-                    </div>
-                </div>
-                <div class="stat-card orange">
-                    <div class="stat-icon orange">
-                        <i class="fas fa-user-slash"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>{{ $users->where('estado', 'inactivo')->count() }}</h3>
-                        <p>Usuarios Inactivos</p>
-                    </div>
-                </div>
-                <div class="stat-card purple">
-                    <div class="stat-icon purple">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="stat-info">
-                        <h3>{{ \Spatie\Permission\Models\Role::count() }}</h3>
-                        <p>Roles Disponibles</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Search & Filter -->
-            <div class="search-section">
-                <div class="search-cyber">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Buscar usuario, email, cargo..." onkeyup="filterTable()">
-                </div>
-                <select class="filter-select" id="filterRole" onchange="filterTable()">
-                    <option value="">Todos los roles</option>
-                    <option value="admin">Administrador</option>
-                    <option value="archivista">Archivista</option>
-                    <option value="operador">Operador</option>
-                    <option value="visualizador">Visualizador</option>
-                </select>
-                <select class="filter-select" id="filterStatus" onchange="filterTable()">
-                    <option value="">Todos los estados</option>
-                    <option value="activo">Activos</option>
-                    <option value="inactivo">Inactivos</option>
-                </select>
-            </div>
-
-            <!-- Tabla -->
-            <div class="cyber-table-card">
-                <div class="cyber-table-header">
-                    <h3>
-                        <i class="fas fa-list"></i>
-                        Usuarios Registrados
-                    </h3>
-                    <span style="font-size: 0.8rem; color: var(--text-secondary);">{{ $users->count() }} usuarios</span>
-                </div>
-                <div class="table-responsive">
-                    <table class="cyber-table" id="usersTable">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Usuario</th>
-                                <th>Cargo</th>
-                                <th>Rol</th>
-                                <th>Estado</th>
-                                <th>Acciones</th>
-                                <th>Registro</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($users as $user)
-                            <tr data-role="{{ $user->roles->first()->name ?? '' }}" data-status="{{ $user->estado }}">
-                                <td><span style="color: var(--text-secondary); font-family: monospace;">#{{ $user->id }}</span></td>
-                                <td>
-                                    <div class="user-info-cell">
-                                        <div class="user-avatar {{ $user->roles->first()->name ?? 'default' }}">
-                                            {{ strtoupper(substr($user->name, 0, 2)) }}
-                                            <span class="status-dot {{ $user->estado === 'activo' ? 'active' : 'inactive' }}"></span>
-                                        </div>
-                                        <div class="user-details">
-                                            <strong>{{ strtoupper($user->name) }}</strong>
-                                            <small>{{ $user->email }}</small>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    @if($user->cargo)
-                                        <span class="cargo-badge">{{ strtoupper($user->cargo) }}</span>
-                                    @else
-                                        <span style="color: var(--text-secondary); font-size: 0.8rem;">-</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    @if($user->roles->first())
-                                        <span class="role-badge {{ $user->roles->first()->name }}">
-                                            <i class="fas fa-{{ $user->roles->first()->name === 'admin' ? 'crown' : ($user->roles->first()->name === 'archivista' ? 'folder-open' : ($user->roles->first()->name === 'operador' ? 'cog' : 'eye')) }}"></i>
-                                            {{ ucfirst($user->roles->first()->name) }}
-                                        </span>
-                                    @else
-                                        <span style="color: var(--text-secondary); font-size: 0.8rem;">Sin rol</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span class="status-badge {{ $user->estado }}">
-                                        <i class="fas fa-{{ $user->estado === 'activo' ? 'check-circle' : 'times-circle' }}"></i>
-                                        {{ ucfirst($user->estado) }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="action-btns">
-                                        <button type="button" class="action-btn toggle" 
-                                                onclick="toggleUserStatus({{ $user->id }}, '{{ ucfirst($user->name) }}', '{{ $user->estado }}')"
-                                                title="{{ $user->estado === 'activo' ? 'Desactivar' : 'Activar' }}">
-                                            <i class="fas fa-{{ $user->estado === 'activo' ? 'ban' : 'check' }}"></i>
-                                        </button>
-                                        <a href="{{ route('users.edit', $user) }}" class="action-btn edit" title="Editar">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        @if($user->id !== auth()->id())
-                                        <button type="button" class="action-btn delete" 
-                                                onclick="confirmDeleteUser({{ $user->id }}, '{{ strtoupper($user->name) }}')"
-                                                title="Eliminar">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="date-cell">
-                                        {{ $user->created_at->format('d/m/Y') }}
-                                        <small>{{ $user->created_at->diffForHumans() }}</small>
-                                    </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="7">
-                                    <div class="empty-state">
-                                        <i class="fas fa-user-slash"></i>
-                                        <h4>No hay usuarios registrados</h4>
-                                        <p>Crea el primer usuario para comenzar</p>
-                                    </div>
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                <div class="u-hero-btn-row">
+                    <button class="u-btn u-btn-ghost" onclick="exportUsers()" title="Exportar">
+                        <i class="bi bi-download"></i> Exportar
+                    </button>
+                    <button class="u-btn u-btn-ghost" onclick="importUsers()" title="Importar">
+                        <i class="bi bi-upload"></i> Importar
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Formulario oculto para eliminar -->
-    <form id="deleteUserForm" method="POST" style="display: none;">
-        @csrf
-        @method('DELETE')
-    </form>
-@stop
+
+    <!-- ══════════════════════════════════════
+         ESTADÍSTICAS
+    ══════════════════════════════════════ -->
+    <div class="u-stats">
+
+        {{-- Total usuarios --}}
+        <div class="u-scard c-blue">
+            <div class="u-scard-top">
+                <div class="u-scard-icon c-blue">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <svg class="u-scard-spark" width="70" height="28" viewBox="0 0 70 28">
+                    <polyline points="0,22 12,18 24,20 36,10 48,14 60,6 70,9"
+                              fill="none" stroke="#3b82f6" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="u-scard-val">{{ str_pad($users->count(), 2, '0', STR_PAD_LEFT) }}</div>
+            <div class="u-scard-label">Total Usuarios</div>
+            <div class="u-scard-foot">
+                <i class="bi bi-arrow-up-short u-trend-up"></i>
+                <span class="u-trend-up">12%</span>
+                <span class="sep"></span>
+                <span class="period">vs mes anterior</span>
+            </div>
+        </div>
+
+        {{-- Activos --}}
+        <div class="u-scard c-green">
+            <div class="u-scard-top">
+                <div class="u-scard-icon c-green">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <svg class="u-scard-spark" width="70" height="28" viewBox="0 0 70 28">
+                    <polyline points="0,20 12,16 24,18 36,8 48,12 60,5 70,8"
+                              fill="none" stroke="#10b981" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="u-scard-val">{{ str_pad($users->where('estado', 'activo')->count(), 2, '0', STR_PAD_LEFT) }}</div>
+            <div class="u-scard-label">Usuarios Activos</div>
+            <div class="u-scard-foot">
+                <i class="bi bi-arrow-up-short u-trend-up"></i>
+                <span class="u-trend-up">8%</span>
+                <span class="sep"></span>
+                <span class="period">vs mes anterior</span>
+            </div>
+        </div>
+
+        {{-- Inactivos --}}
+        <div class="u-scard c-amber">
+            <div class="u-scard-top">
+                <div class="u-scard-icon c-amber">
+                    <i class="bi bi-person-x-fill"></i>
+                </div>
+                <svg class="u-scard-spark" width="70" height="28" viewBox="0 0 70 28">
+                    <polyline points="0,8 12,12 24,10 36,18 48,14 60,22 70,19"
+                              fill="none" stroke="#f59e0b" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="u-scard-val">{{ str_pad($users->where('estado', 'inactivo')->count(), 2, '0', STR_PAD_LEFT) }}</div>
+            <div class="u-scard-label">Usuarios Inactivos</div>
+            <div class="u-scard-foot">
+                <i class="bi bi-dash u-trend-flat"></i>
+                <span class="u-trend-flat">0%</span>
+                <span class="sep"></span>
+                <span class="period">Sin cambios</span>
+            </div>
+        </div>
+
+        {{-- Roles --}}
+        <div class="u-scard c-purple">
+            <div class="u-scard-top">
+                <div class="u-scard-icon c-purple">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <svg class="u-scard-spark" width="70" height="28" viewBox="0 0 70 28">
+                    <polyline points="0,14 14,14 28,14 42,14 56,14 70,14"
+                              fill="none" stroke="#a78bfa" stroke-width="2.5"
+                              stroke-linecap="round" stroke-linejoin="round"
+                              stroke-dasharray="4 3"/>
+                </svg>
+            </div>
+            <div class="u-scard-val">{{ str_pad(\Spatie\Permission\Models\Role::count(), 2, '0', STR_PAD_LEFT) }}</div>
+            <div class="u-scard-label">Roles Disponibles</div>
+            <div class="u-scard-foot">
+                <i class="bi bi-dash u-trend-flat"></i>
+                <span class="u-trend-flat">Estable</span>
+                <span class="sep"></span>
+                <span class="period">Sin cambios</span>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         FILTROS
+    ══════════════════════════════════════ -->
+    <div class="u-filters">
+        <div class="u-search-wrap">
+            <i class="bi bi-search"></i>
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Buscar por nombre, email o cargo…"
+                onkeyup="filterTable()"
+                autocomplete="off"
+            >
+        </div>
+
+        <select class="u-select" id="filterRole" onchange="filterTable()">
+            <option value="">
+                <i class="bi bi-people"></i> Todos los roles
+            </option>
+            <option value="admin">Administrador</option>
+            <option value="archivista">Archivista</option>
+            <option value="operador">Operador</option>
+            <option value="visualizador">Visualizador</option>
+        </select>
+
+        <select class="u-select" id="filterStatus" onchange="filterTable()">
+            <option value="">Todos los estados</option>
+            <option value="activo">Activos</option>
+            <option value="inactivo">Inactivos</option>
+        </select>
+
+        <div class="u-filter-count" id="filterCount">
+            <i class="bi bi-people"></i>
+            <strong id="filterCountNum">{{ $users->count() }}</strong> usuarios encontrados
+        </div>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         TABLA PRINCIPAL
+    ══════════════════════════════════════ -->
+    <div class="u-table-card">
+
+        {{-- Header de la tarjeta --}}
+        <div class="u-table-top">
+            <div class="u-table-top-left">
+                <h3>
+                    <i class="bi bi-list-ul"></i>
+                    Usuarios Registrados
+                </h3>
+                <div class="u-chip online">Sistema activo</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="u-act view" onclick="window.print()" title="Imprimir lista">
+                    <i class="bi bi-printer"></i>
+                </button>
+                <button class="u-act edit" onclick="exportUsers()" title="Exportar CSV">
+                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- Tabla --}}
+        <div class="table-responsive">
+            <table class="u-table" id="usersTable">
+                <thead>
+                    <tr>
+                        <th class="sortable" onclick="sortTable(0)">
+                            ID <i class="bi bi-chevron-expand"></i>
+                        </th>
+                        <th class="sortable" onclick="sortTable(1)">
+                            Usuario <i class="bi bi-chevron-expand"></i>
+                        </th>
+                        <th>Cargo</th>
+                        <th class="sortable" onclick="sortTable(3)">
+                            Rol <i class="bi bi-chevron-expand"></i>
+                        </th>
+                        <th class="sortable" onclick="sortTable(4)">
+                            Estado <i class="bi bi-chevron-expand"></i>
+                        </th>
+                        <th>Acciones</th>
+                        <th class="sortable" onclick="sortTable(6)">
+                            Registro <i class="bi bi-chevron-expand"></i>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($users as $user)
+                    @php
+                        $roleName  = $user->roles->first()->name ?? 'default';
+                        $roleClass = in_array($roleName, ['admin','archivista','operador','visualizador'])
+                                     ? 'r-' . $roleName : 'r-sinrol';
+                        $roleIcon  = match($roleName) {
+                            'admin'        => 'shield-lock-fill',
+                            'archivista'   => 'folder-fill',
+                            'operador'     => 'gear-fill',
+                            'visualizador' => 'eye-fill',
+                            default        => 'person-fill'
+                        };
+                    @endphp
+                    <tr
+                        data-role="{{ $roleName }}"
+                        data-status="{{ $user->estado }}"
+                        data-search="{{ strtolower($user->name . ' ' . $user->email . ' ' . $user->cargo) }}"
+                    >
+                        {{-- ID --}}
+                        <td>
+                            <span class="u-id">#{{ str_pad($user->id, 2, '0', STR_PAD_LEFT) }}</span>
+                        </td>
+
+                        {{-- Usuario --}}
+                        <td>
+                            <div class="u-user-cell">
+                                <div class="u-avatar role-{{ $roleName }}">
+                                    {{ strtoupper(substr($user->name, 0, 2)) }}
+                                    <span class="u-online-dot {{ $user->estado === 'activo' ? 'active' : 'inactive' }}"></span>
+                                </div>
+                                <div>
+                                    <span class="u-user-name">{{ strtoupper($user->name) }}</span>
+                                    <span class="u-user-email">{{ $user->email }}</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        {{-- Cargo --}}
+                        <td>
+                            @if($user->cargo)
+                                <span class="u-cargo">
+                                    <i class="bi bi-briefcase"></i>
+                                    {{ strtoupper($user->cargo) }}
+                                </span>
+                            @else
+                                <span style="color:var(--muted);font-size:0.82rem;">—</span>
+                            @endif
+                        </td>
+
+                        {{-- Rol --}}
+                        <td>
+                            @if($user->roles->first())
+                                <span class="u-role {{ $roleClass }}">
+                                    <i class="bi bi-{{ $roleIcon }}"></i>
+                                    {{ ucfirst($roleName) }}
+                                </span>
+                            @else
+                                <span class="u-role r-sinrol">
+                                    <i class="bi bi-question-circle"></i> Sin rol
+                                </span>
+                            @endif
+                        </td>
+
+                        {{-- Estado --}}
+                        <td>
+                            <span class="u-status {{ $user->estado }}">
+                                <i class="bi bi-{{ $user->estado === 'activo' ? 'check-circle-fill' : 'x-circle-fill' }}"></i>
+                                {{ ucfirst($user->estado) }}
+                            </span>
+                        </td>
+
+                        {{-- Acciones --}}
+                        <td>
+                            <div class="u-actions">
+                                {{-- Ver --}}
+                                <a href="{{ route('users.edit', $user) }}"
+                                   class="u-act view" title="Ver perfil">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+
+                                {{-- Editar --}}
+                                <a href="{{ route('users.edit', $user) }}"
+                                   class="u-act edit" title="Editar usuario">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <div class="u-act-sep"></div>
+
+                                {{-- Toggle estado --}}
+                                <button
+                                    type="button"
+                                    class="u-act toggle"
+                                    onclick="toggleUserStatus({{ $user->id }}, '{{ ucfirst($user->name) }}', '{{ $user->estado }}')"
+                                    title="{{ $user->estado === 'activo' ? 'Desactivar usuario' : 'Activar usuario' }}"
+                                >
+                                    <i class="bi bi-{{ $user->estado === 'activo' ? 'slash-circle' : 'check-circle' }}"></i>
+                                </button>
+
+                                {{-- Eliminar (solo si no es el mismo usuario) --}}
+                                @if($user->id !== auth()->id())
+                                <button
+                                    type="button"
+                                    class="u-act trash"
+                                    onclick="confirmDeleteUser({{ $user->id }}, '{{ strtoupper($user->name) }}')"
+                                    title="Eliminar usuario"
+                                >
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                                @endif
+                            </div>
+                        </td>
+
+                        {{-- Fecha --}}
+                        <td>
+                            <span class="u-date-main">{{ $user->created_at->format('d/m/Y') }}</span>
+                            <span class="u-date-rel">{{ $user->created_at->diffForHumans() }}</span>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7">
+                            <div class="u-empty">
+                                <div class="u-empty-icon">
+                                    <i class="bi bi-person-slash"></i>
+                                </div>
+                                <h4>Sin usuarios registrados</h4>
+                                <p>Crea el primer usuario para comenzar a gestionar accesos.</p>
+                                <a href="{{ route('users.create') }}" class="u-btn u-btn-primary" style="margin-top:0.5rem;">
+                                    <i class="bi bi-person-plus-fill"></i> Crear primer usuario
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        {{-- Paginación --}}
+        <div class="u-pagination">
+            <div class="u-pagination-info">
+                Mostrando <strong id="paginationShowing">1</strong> a
+                <strong id="paginationTo">{{ $users->count() }}</strong> de
+                <strong>{{ $users->count() }}</strong> usuarios
+            </div>
+
+            <div class="u-pages">
+                <button class="u-page-btn" disabled title="Primera página">
+                    <i class="bi bi-chevron-double-left"></i>
+                </button>
+                <button class="u-page-btn" disabled title="Anterior">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button class="u-page-btn active">1</button>
+                <button class="u-page-btn" disabled title="Siguiente">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="u-page-btn" disabled title="Última página">
+                    <i class="bi bi-chevron-double-right"></i>
+                </button>
+            </div>
+
+            <div class="u-per-page-wrap">
+                <span>Mostrar</span>
+                <select onchange="alert('Implementar paginación server-side')">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                </select>
+                <span>por página</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{{-- Formulario oculto DELETE --}}
+<form id="deleteUserForm" method="POST" style="display:none;">
+    @csrf
+    @method('DELETE')
+</form>
+@endsection
+
 
 @section('js')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    // Búsqueda y filtro en tabla
-    function filterTable() {
-        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
-        const filterRole = document.getElementById('filterRole').value;
-        const filterStatus = document.getElementById('filterStatus').value;
-        const rows = document.querySelectorAll('#usersTable tbody tr');
+/* ─────────────────────────────────────────
+   FILTRO DE TABLA (búsqueda + rol + estado)
+───────────────────────────────────────── */
+function filterTable() {
+    const q      = document.getElementById('searchInput').value.trim().toLowerCase();
+    const role   = document.getElementById('filterRole').value;
+    const status = document.getElementById('filterStatus').value;
+    const rows   = document.querySelectorAll('#usersTable tbody tr[data-role]');
 
-        rows.forEach(row => {
-            const text = row.textContent.toLowerCase();
-            const role = row.dataset.role;
-            const status = row.dataset.status;
-            
-            const matchSearch = text.includes(searchTerm);
-            const matchRole = !filterRole || role === filterRole;
-            const matchStatus = !filterStatus || status === filterStatus;
-            
-            row.style.display = (matchSearch && matchRole && matchStatus) ? '' : 'none';
-        });
-    }
+    let visible = 0;
 
-    // Confirmar eliminación de usuario
-    function confirmDeleteUser(id, name) {
-        Swal.fire({
-            title: '🗑️ Eliminar Usuario',
-            html: `¿Está seguro de eliminar al usuario <strong>"${name}"</strong>?<br><br>
-                   <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); padding: 10px; border-radius: 8px;">
-                       <i class="fas fa-exclamation-triangle" style="color: #ef4444;"></i> 
-                       <strong style="color: #ef4444;">¡Atención!</strong> Esta acción no se puede deshacer.
-                   </div>`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#ef4444',
-            cancelButtonColor: '#64748b',
-            confirmButtonText: '<i class="fas fa-trash"></i> Sí, eliminar',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true,
-            background: 'rgba(10, 14, 39, 0.95)',
-            color: '#f8fafc',
-            backdrop: 'rgba(0, 0, 0, 0.7)',
-            customClass: {
-                popup: 'cyber-swal'
-            },
-            showLoaderOnConfirm: true,
-            preConfirm: () => {
-                return new Promise((resolve) => {
-                    setTimeout(() => {
-                        const form = document.getElementById('deleteUserForm');
-                        form.action = `/users/${id}`;
-                        form.submit();
-                        resolve();
-                    }, 500);
-                });
-            },
-            allowOutsideClick: () => !Swal.isLoading()
-        });
-    }
+    rows.forEach(row => {
+        const matchQ = !q      || row.dataset.search.includes(q);
+        const matchR = !role   || row.dataset.role   === role;
+        const matchS = !status || row.dataset.status === status;
+        const show   = matchQ && matchR && matchS;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
 
-    // Cambiar estado del usuario
-    function toggleUserStatus(id, name, currentStatus) {
-        const newStatus = currentStatus === 'activo' ? 'inactivo' : 'activo';
-        const action = currentStatus === 'activo' ? 'desactivar' : 'activar';
-        const icon = currentStatus === 'activo' ? 'ban' : 'check-circle';
-        const color = currentStatus === 'activo' ? '#f59e0b' : '#10b981';
+    const el = document.getElementById('filterCountNum');
+    if (el) el.textContent = visible;
+}
 
-        Swal.fire({
-            title: `🔄 ${action.charAt(0).toUpperCase() + action.slice(1)} Usuario`,
-            html: `¿Está seguro de <strong>${action}</strong> al usuario <strong>"${name}"</strong>?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: color,
-            cancelButtonColor: '#64748b',
-            confirmButtonText: `<i class="fas fa-${icon}"></i> Sí, ${action}`,
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true,
-            background: 'rgba(10, 14, 39, 0.95)',
-            color: '#f8fafc',
-            backdrop: 'rgba(0, 0, 0, 0.7)',
-            customClass: {
-                popup: 'cyber-swal'
-            },
-            showLoaderOnConfirm: true,
-            preConfirm: () => {
-                return new Promise((resolve) => {
-                    setTimeout(() => {
-                        const form = document.createElement('form');
-                        form.method = 'POST';
-                        form.action = `/users/${id}/toggle-estado`;
-                        form.innerHTML = '@csrf @method('PATCH')';
-                        document.body.appendChild(form);
-                        form.submit();
-                        resolve();
-                    }, 500);
-                });
-            },
-            allowOutsideClick: () => !Swal.isLoading()
-        });
-    }
+/* ─────────────────────────────────────────
+   ORDENAMIENTO DE COLUMNAS (básico)
+───────────────────────────────────────── */
+let sortDir = {};
+function sortTable(col) {
+    const tbody = document.querySelector('#usersTable tbody');
+    const rows  = Array.from(tbody.querySelectorAll('tr[data-role]'));
+    sortDir[col] = !sortDir[col];
 
-    // Mostrar SweetAlert2 para mensajes de sesión
-    @if(session('success'))
-        Swal.fire({
-            icon: 'success',
-            title: '✅ ¡Éxito!',
-            html: '{{ session('success') }}',
-            confirmButtonColor: '#10b981',
-            background: 'rgba(10, 14, 39, 0.95)',
-            color: '#f8fafc',
-            backdrop: 'rgba(0, 0, 0, 0.7)',
-            customClass: {
-                popup: 'cyber-swal'
-            },
-            timer: 3000,
-            timerProgressBar: true,
-            showConfirmButton: false
-        });
-    @endif
+    rows.sort((a, b) => {
+        const va = a.cells[col]?.textContent.trim().toLowerCase() || '';
+        const vb = b.cells[col]?.textContent.trim().toLowerCase() || '';
+        if (va < vb) return sortDir[col] ? -1 : 1;
+        if (va > vb) return sortDir[col] ?  1 : -1;
+        return 0;
+    });
 
-    @if(session('error'))
-        Swal.fire({
-            icon: 'error',
-            title: '❌ Error',
-            html: '{{ session('error') }}',
-            confirmButtonColor: '#ef4444',
-            background: 'rgba(10, 14, 39, 0.95)',
-            color: '#f8fafc',
-            backdrop: 'rgba(0, 0, 0, 0.7)',
-            customClass: {
-                popup: 'cyber-swal'
-            }
-        });
-    @endif
+    rows.forEach(r => tbody.appendChild(r));
+}
 
-    @if($errors->any())
-        Swal.fire({
-            icon: 'error',
-            title: '⚠️ Errores de Validación',
-            html: '<ul style="text-align: left; color: #94a3b8;">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>',
-            confirmButtonColor: '#ef4444',
-            background: 'rgba(10, 14, 39, 0.95)',
-            color: '#f8fafc',
-            backdrop: 'rgba(0, 0, 0, 0.7)',
-            customClass: {
-                popup: 'cyber-swal'
-            }
-        });
-    @endif
+/* ─────────────────────────────────────────
+   ELIMINAR USUARIO
+───────────────────────────────────────── */
+function confirmDeleteUser(id, name) {
+    Swal.fire({
+        title: 'Eliminar Usuario',
+        html: `
+            <div style="text-align:left;">
+                <p style="color:#64748b; margin-bottom:14px;">
+                    Estás a punto de eliminar permanentemente al usuario:
+                </p>
+                <div style="
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 10px;
+                    padding: 12px 16px;
+                    display: flex; align-items: center; gap: 12px;
+                    margin-bottom: 16px;
+                ">
+                    <div style="
+                        width:40px; height:40px; border-radius:8px;
+                        background: linear-gradient(135deg,#f87171,#dc2626);
+                        display:flex; align-items:center; justify-content:center;
+                        color:white; font-weight:800; font-size:1rem;
+                    ">${name.substring(0,2)}</div>
+                    <div>
+                        <strong style="color:#1e293b;">${name}</strong>
+                    </div>
+                </div>
+                <div style="
+                    background: rgba(239,68,68,0.06);
+                    border: 1px solid rgba(239,68,68,0.22);
+                    border-radius: 8px; padding: 10px 14px;
+                    color: #dc2626; font-size: 0.84rem;
+                    display: flex; align-items: center; gap: 8px;
+                ">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span>Esta acción es <strong>irreversible</strong>.</span>
+                </div>
+            </div>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: '<i class="bi bi-trash3"></i>&nbsp; Eliminar definitivamente',
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        customClass: { popup: 'rounded-4' },
+        showLoaderOnConfirm: true,
+        preConfirm: () => new Promise(resolve => {
+            setTimeout(() => {
+                const form = document.getElementById('deleteUserForm');
+                form.action = `/users/${id}`;
+                form.submit();
+                resolve();
+            }, 600);
+        }),
+        allowOutsideClick: () => !Swal.isLoading()
+    });
+}
+
+/* ─────────────────────────────────────────
+   TOGGLE ESTADO
+───────────────────────────────────────── */
+function toggleUserStatus(id, name, currentStatus) {
+    const isActive = currentStatus === 'activo';
+    const action   = isActive ? 'desactivar' : 'activar';
+    const color    = isActive ? '#d97706' : '#059669';
+    const icon     = isActive ? 'slash-circle' : 'check-circle';
+
+    Swal.fire({
+        title: `${isActive ? 'Desactivar' : 'Activar'} Usuario`,
+        html: `
+            <p style="color:#64748b;">
+                ¿Confirmas que deseas <strong>${action}</strong> al usuario
+                <strong style="color:#1e293b;">"${name}"</strong>?
+            </p>`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: color,
+        cancelButtonColor: '#64748b',
+        confirmButtonText: `<i class="bi bi-${icon}"></i>&nbsp; Sí, ${action}`,
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        customClass: { popup: 'rounded-4' },
+        showLoaderOnConfirm: true,
+        preConfirm: () => new Promise(resolve => {
+            setTimeout(() => {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/users/${id}/toggle-estado`;
+                form.innerHTML = `
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="_method" value="PATCH">
+                `;
+                document.body.appendChild(form);
+                form.submit();
+                resolve();
+            }, 500);
+        }),
+        allowOutsideClick: () => !Swal.isLoading()
+    });
+}
+
+/* ─────────────────────────────────────────
+   EXPORT / IMPORT (stubs)
+───────────────────────────────────────── */
+function exportUsers() {
+    Swal.fire({
+        icon: 'info',
+        title: 'Exportar Usuarios',
+        text: 'Implementa aquí la ruta de exportación (CSV / Excel).',
+        confirmButtonColor: '#2563eb',
+        customClass: { popup: 'rounded-4' }
+    });
+}
+
+function importUsers() {
+    Swal.fire({
+        icon: 'info',
+        title: 'Importar Usuarios',
+        text: 'Implementa aquí el modal de importación masiva.',
+        confirmButtonColor: '#2563eb',
+        customClass: { popup: 'rounded-4' }
+    });
+}
+
+/* ─────────────────────────────────────────
+   ALERTAS DE SESIÓN (SweetAlert2)
+───────────────────────────────────────── */
+@if(session('success'))
+    Swal.fire({
+        icon: 'success',
+        title: '¡Operación exitosa!',
+        html: '{{ session('success') }}',
+        confirmButtonColor: '#059669',
+        customClass: { popup: 'rounded-4' },
+        timer: 3500,
+        timerProgressBar: true,
+        showConfirmButton: false
+    });
+@endif
+
+@if(session('error'))
+    Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        html: '{{ session('error') }}',
+        confirmButtonColor: '#dc2626',
+        customClass: { popup: 'rounded-4' }
+    });
+@endif
+
+@if($errors->any())
+    Swal.fire({
+        icon: 'error',
+        title: 'Errores de validación',
+        html: `<ul style="text-align:left;color:#64748b;margin:0;padding-left:1.2rem;">
+            @foreach($errors->all() as $e)
+                <li>{{ $e }}</li>
+            @endforeach
+        </ul>`,
+        confirmButtonColor: '#dc2626',
+        customClass: { popup: 'rounded-4' }
+    });
+@endif
 </script>
-@stop
+@endsection

@@ -343,7 +343,7 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a href="{{ route('tramites.create') }}" class="nav-link {{ request()->routeIs('tramites.create') ? 'active' : '' }}">
+                    <a href="{{ route('tramites.choose-type') }}" class="nav-link {{ request()->routeIs('tramites.choose-type') ? 'active' : '' }}">
                         <i class="nav-icon bi bi-plus-circle"></i>
                         <p>Registrar Nuevo Trámite</p>
                     </a>

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class RegistroController extends Controller
 {
     public function index(Request $request)
-    {
+{
     $query = Registro::with(['empresa', 'tipoContrato', 'actas']);
     
     // 1. Aplicar Filtros para la Tabla
@@ -33,23 +33,28 @@ class RegistroController extends Controller
     }
     
     $registros = $query->latest()->paginate(15);
-    $tipos = TipoContrato::withCount('registros')->get();
     
-    // 2. CÁLCULO DE ESTADÍSTICAS DINÁMICAS (Según el filtro activo)
+    // Obtener tipos ordenados (SIN filtro activo)
+    $tiposQuery = TipoContrato::orderBy('nombre');
+    
+    // Si hay filtro de tipo, solo mostrar ese
+    if ($request->filled('tipo')) {
+        $tiposQuery->where('id', $request->tipo);
+    }
+    
+    $tipos = $tiposQuery->withCount('registros')->get();
+    
+    // 2. CÁLCULO DE ESTADÍSTICAS DINÁMICAS
     $tipoActivo = $request->filled('tipo') ? $request->tipo : null;
     
-    // Creamos una consulta base para las estadísticas
     $statsQuery = Registro::query();
     if ($tipoActivo) {
         $statsQuery->where('tipo_contrato_id', $tipoActivo);
     }
     
-    // Calculamos los datos
     $stats = [
-        'total' => $statsQuery->count(), // Total contratos del tipo seleccionado
-        'monto' => $statsQuery->sum('monto'), // Suma de dinero del tipo seleccionado
-        
-        // Para las actas, verificamos que pertenezcan a contratos del tipo seleccionado
+        'total' => $statsQuery->count(),
+        'monto' => $statsQuery->sum('monto'),
         'actas' => Acta::whereHas('registro', function ($q) use ($tipoActivo) {
             if ($tipoActivo) {
                 $q->where('tipo_contrato_id', $tipoActivo);
@@ -57,17 +62,17 @@ class RegistroController extends Controller
         })->count()
     ];
 
-    // Enviamos $stats a la vista
     return view('registros.index', compact('registros', 'tipos', 'stats'));
-    }
+}
 
-    public function create()
-    {
-        $empresas = Empresa::orderBy('nombre')->get();
-        $tipos = TipoContrato::orderBy('nombre')->get();
-        return view('registros.create', compact('empresas', 'tipos'));
-    }
-
+public function create()
+{
+    // Sin filtro activo
+    $tipos = TipoContrato::orderBy('nombre')->get();
+    $empresas = Empresa::orderBy('nombre')->get();
+    
+    return view('registros.create', compact('empresas', 'tipos'));
+}
     public function store(Request $request)
     {
         // Validaciones estrictas y personalizadas

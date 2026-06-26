@@ -89,7 +89,7 @@
             font-weight: bold;
         }
 
-        /* Destinatarios */
+        /* Destinatario - Formato oficial: Señor: */
         .recipients-section {
             margin-bottom: 25px;
         }
@@ -122,9 +122,21 @@
             font-weight: bold;
             margin-bottom: 4px;
         }
+
+        /* Cargo y Unidad combinados con "DE" */
         .recipient-position-unit {
             margin-bottom: 4px;
             font-weight: bold;
+        }
+
+        .recipient-institution {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .recipient-present {
+            font-style: italic;
+            font-size: 10pt;
         }
 
         /* Referencia */
@@ -401,49 +413,30 @@
             </div>
         </div>
 
-        <!-- 2. DESTINATARIOS -->
+        <!-- 2. DESTINATARIO DIRECTO (Sin VÍAS) -->
         <div class="recipients-section">
-            <!-- Destinatario Principal -->
             <div class="recipient-row">
-                <div class="recipient-label">A:</div>
+                <div class="recipient-label">Señor:</div>
                 <div class="recipient-info">
                     <!-- Nombre -->
                     <div class="recipient-name">{{ strtoupper($tramite->destinatario_nombre) }}</div>
                     
-                    <!-- Cargo y Unidad Juntos (AJUSTE REALIZADO) -->
+                    <!-- Cargo y Unidad Juntos con "DE" -->
                     <div class="recipient-position-unit">
                         {{ strtoupper($tramite->destinatario_cargo) }} DE {{ strtoupper($tramite->destinatario_unidad) }}
                     </div>
                     
-                    <div>GOBIERNO AUTÓNOMO MUNICIPAL DE EL ALTO</div>
+                    <div class="recipient-institution">GOBIERNO AUTÓNOMO MUNICIPAL DE EL ALTO</div>
+                    
+                    <div class="recipient-present">Presente.-</div>
                 </div>
             </div>
-
-            <!-- VÍAS Intermedias -->
-            @if($tramite->rutas && $tramite->rutas->where('tipo', 'via')->count() > 0)
-                @foreach($tramite->rutas->where('tipo', 'via')->sortBy('orden') as $via)
-                    <div class="recipient-row">
-                        <div class="recipient-label">VÍA:</div>
-                        <div class="recipient-info">
-                            <!-- Nombre -->
-                            <div class="recipient-name">{{ strtoupper($via->nombre_completo) }}</div>
-                            
-                            <!-- Cargo y Unidad Juntos (AJUSTE REALIZADO) -->
-                            <div class="recipient-position-unit">
-                                {{ strtoupper($via->cargo) }} DE {{ strtoupper($via->unidad) }}
-                            </div>
-                            
-                            <div>GOBIERNO AUTÓNOMO MUNICIPAL DE EL ALTO</div>
-                        </div>
-                    </div>
-                @endforeach
-            @endif
         </div>
 
-        <!-- 3. REFERENCIA -->
+        <!-- 3. REFERENCIA - RESPUESTA A HOJA DE RUTA -->
         @if($tramite->referencia)
             <div class="reference-section">
-                REF.: EN ATENCIÓN A NOTA CON CITE: {{ strtoupper($tramite->referencia) }}
+                REF.: RESPUESTA A HOJA DE RUTA {{ strtoupper($tramite->referencia) }}
             </div>
         @endif
 
@@ -470,9 +463,19 @@
                 </div>
             @endif
 
-            <p class="indent">Sin otro particular, me despido de usted.</p>
-            <p class="ident">Atentamente.</p>
+            <p class="indent">Sin otro particular, me despido de usted atentamente.</p>
         </div>
+
+        <!-- 5. FIRMA (Opcional - puedes agregar datos del firmante) -->
+        @if(isset($tramite->usuarioFirma))
+        <div class="signature-section">
+            <div class="signature-block">
+                <div class="signature-line"></div>
+                <div class="signature-name">{{ strtoupper($tramite->usuarioFirma->nombre_completo) }}</div>
+                <div class="signature-cargo">{{ strtoupper($tramite->usuarioFirma->cargo) }}</div>
+            </div>
+        </div>
+        @endif
 
     </div>
 

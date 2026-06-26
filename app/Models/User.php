@@ -12,15 +12,15 @@ use App\Traits\LogsActivity;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, HasRoles, LogsActivity; // 2. Agregar HasRoles aquí
-
+    use HasFactory, Notifiable, HasRoles, LogsActivity; 
     protected $fillable = [
         'name',
         'email',
         'password',
         'cargo',
         'unidad',
-        'estado'
+        'estado',
+        'foto',
     ];
 
     protected $hidden = [
@@ -36,9 +36,4 @@ class User extends Authenticatable
         ];
     }
 
-    // 3. ELIMINAR TODAS ESTAS FUNCIONES MANUALES:
-    // public function roles() ... ❌ BORRADO
-    // public function hasRole() ... ❌ BORRADO
-    // public function assignRole() ... ❌ BORRADO
-    // El Trait HasRoles ya las incluye automáticamente y usa la tabla correcta.
 }

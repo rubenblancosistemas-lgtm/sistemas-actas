@@ -64,6 +64,14 @@
             <i class="bi bi-chevron-right menu-arrow"></i>
         </a>
 
+        <!-- SECCION: LISTADO DE TRAMITES -->
+        <div class="menu-section-title">Listado de Tramites</div>
+        <a href="{{ route('tramites.index') }}" class="sidebar-menu-item {{ request()->routeIs('tramites.*') ? 'active' : '' }}">
+            <i class="bi bi-card-list menu-icon"></i>
+            <span class="menu-text">Listado de Tramites</span>
+            <i class="bi bi-chevron-right menu-arrow"></i>
+        </a>
+
     </div>
 
     <!-- Footer con Perfil de Usuario -->

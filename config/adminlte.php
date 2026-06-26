@@ -326,7 +326,7 @@ return [
 
         ['header' => 'SISTEMAS'],
 
-        // 👇 AGREGA ESTO 👇
+    
         [
             'text'       => 'Gestión de Usuarios',
             'url'        => 'users',

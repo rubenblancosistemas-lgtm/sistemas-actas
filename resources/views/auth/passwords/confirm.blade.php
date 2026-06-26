@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.app-moderno')
 
 @section('content')
 <div class="container">

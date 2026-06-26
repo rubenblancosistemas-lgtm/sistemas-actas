@@ -10,20 +10,18 @@ class PermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        // Limpiar permisos y roles existentes (opcional)
-        // Permission::truncate();
-        // Role::truncate();
+        // Resetear caché de permisos
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // Crear permisos por módulo
+        // Definir todos los permisos por módulo
         $permissions = [
-            // Dashboard
-            'view-dashboard',
-            
-            // Contratos
-            'view-contracts',
-            'create-contracts',
-            'edit-contracts',
-            'delete-contracts',
+            // Registros/Contratos
+            'view-registros',
+            'create-registros',
+            'edit-registros',
+            'delete-registros',
+            'print-registros',
+            'export-registros',
             
             // Actas
             'view-actas',
@@ -31,6 +29,7 @@ class PermissionSeeder extends Seeder
             'edit-actas',
             'delete-actas',
             'print-actas',
+            'export-actas',
             
             // Usuarios
             'view-users',
@@ -43,46 +42,126 @@ class PermissionSeeder extends Seeder
             'create-roles',
             'edit-roles',
             'delete-roles',
+            'assign-permissions',
             
-            // Reportes
-            'view-reports',
-            'print-reports',
+            // Permisos
+            'view-permissions',
+            'create-permissions',
+            'edit-permissions',
+            'delete-permissions',
+            
+            // Actividades/Logs
+            'view-activities',
+            'export-activities',
+            
+            // Trámites
+            'view-tramites',
+            'create-tramites',
+            'edit-tramites',
+            'delete-tramites',
+            'print-tramites',
+            'export-tramites',
+            'receive-tramites',
+            'email-tramites',
+            
+            // Empresas
+            'view-empresas',
+            'create-empresas',
+            'edit-empresas',
+            'delete-empresas',
+            
+            // Documentación/Centro de Ayuda
+            'view-documentacion',
+            'create-documentacion',
+            'edit-documentacion',
+            'delete-documentacion',
+            
+            // Historial de Impresiones
+            'view-historial',
+            'export-historial',
+            
+            // Configuración
+            'view-settings',
+            'edit-settings',
+            
+            // Configuración General del Sistema
+            'view-configuracion',
+            'edit-configuracion',
+            
+            // Perfil
+            'view-profile',
+            'edit-profile',
+            
+            // Búsquedas y Reportes
+            'search-registros',
+            'search-tramites',
+            'view-reportes',
+            'export-reportes',
         ];
 
-        // Crear cada permiso
+        // Crear permisos
         foreach ($permissions as $permission) {
-            Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
+            Permission::firstOrCreate(['name' => $permission]);
         }
 
-        // Crear roles y asignar permisos
-        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-        $archivistaRole = Role::firstOrCreate(['name' => 'archivista', 'guard_name' => 'web']);
-        $operadorRole = Role::firstOrCreate(['name' => 'operador', 'guard_name' => 'web']);
-        $visualizadorRole = Role::firstOrCreate(['name' => 'visualizador', 'guard_name' => 'web']);
+        // Asignar permisos a roles
+        $adminRole = Role::where('name', 'admin')->first();
+        $archivistaRole = Role::where('name', 'archivista')->first();
+        $operadorRole = Role::where('name', 'operador')->first();
+        $visualizadorRole = Role::where('name', 'visualizador')->first();
 
-        // Asignar TODOS los permisos al admin
-        $adminRole->syncPermissions(Permission::all());
+        if ($adminRole) {
+            // Admin tiene todos los permisos
+            $adminRole->syncPermissions(Permission::all());
+        }
 
-        // Asignar permisos específicos a cada rol
-        $archivistaRole->syncPermissions([
-            'view-contracts', 'create-contracts', 'edit-contracts',
-            'view-actas', 'create-actas', 'edit-actas', 'print-actas',
-            'view-reports', 'print-reports',
-        ]);
+        if ($archivistaRole) {
+            // Archivista: gestión completa de registros y actas
+            $archivistaPermissions = [
+                'view-registros', 'create-registros', 'edit-registros', 'delete-registros',
+                'print-registros', 'export-registros',
+                'view-actas', 'create-actas', 'edit-actas', 'delete-actas',
+                'print-actas', 'export-actas',
+                'view-tramites', 'create-tramites', 'edit-tramites',
+                'print-tramites', 'export-tramites',
+                'view-empresas', 'create-empresas', 'edit-empresas',
+                'view-historial', 'export-historial',
+                'view-documentacion',
+                'search-registros', 'search-tramites',
+                'view-profile', 'edit-profile',
+            ];
+            $archivistaRole->syncPermissions($archivistaPermissions);
+        }
 
-        $operadorRole->syncPermissions([
-            'view-contracts', 'create-contracts',
-            'view-actas', 'create-actas',
-            'view-reports',
-        ]);
+        if ($operadorRole) {
+            // Operador: permisos básicos de operación
+            $operadorPermissions = [
+                'view-registros', 'create-registros', 'edit-registros',
+                'view-actas', 'create-actas',
+                'view-tramites', 'create-tramites',
+                'view-empresas',
+                'view-historial',
+                'view-documentacion',
+                'search-registros', 'search-tramites',
+                'view-profile', 'edit-profile',
+            ];
+            $operadorRole->syncPermissions($operadorPermissions);
+        }
 
-        $visualizadorRole->syncPermissions([
-            'view-dashboard',
-            'view-contracts',
-            'view-actas',
-            'view-reports',
-        ]);
+        if ($visualizadorRole) {
+            // Visualizador: solo lectura
+            $visualizadorPermissions = [
+                'view-registros',
+                'view-actas',
+                'view-tramites',
+                'view-empresas',
+                'view-documentacion',
+                'search-registros', 'search-tramites',
+                'view-profile',
+            ];
+            $visualizadorRole->syncPermissions($visualizadorPermissions);
+        }
 
-        $this->command->info('✅ Permisos y roles creados exitosamente');
+        $this->command->info('✅ Permisos y roles creados exitosamente!');
     }
 }
